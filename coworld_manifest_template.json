@@ -579,7 +579,7 @@
       "env": {
         "COWORLD_LLM_ENABLED": "true",
         "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
-        "PLAYER_PROMPT": "Build one road at a time and keep it alive. Open wide on turns 0-2 with high scouts and low trail_gain, then invert to low scouts, high trail_gain, high lay_food and focus on your best discovered cache. Keep lay_home >= 55 when working far from the nest, contest the centre bonanzas, and use recall for at most one turn if deliveries collapse."
+        "PLAYER_PROMPT": "Build one road at a time and keep it alive. Open wide on turns 0-2 with high scouts and low trail_gain, then invert to low scouts, high trail_gain, high lay_food and focus on your best discovered cache: copy the chosen source's block from sources[].block verbatim into focus (bounds [0..19,0..10]). Keep lay_home >= 55 when working far from the nest, contest the centre bonanzas, and use recall for at most one turn if deliveries collapse."
       },
       "source_url": "https://github.com/softmax-universe/cogame-hive/tree/main"
     },
