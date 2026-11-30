@@ -66,7 +66,7 @@ proc coefficients*(doctrine: Doctrine, antsPerColony: int): Coefficients =
 
 # ---- strict JSON object extraction and validation ---------------------------
 
-proc unwrapOuterMarkdownFence(text: string): string =
+proc unwrapOuterMarkdownFence*(text: string): string =
   ## Accepts either a bare JSON object or a single ordinary outer Markdown
   ## code fence (plain ``` or ```json, case-insensitive). Surrounding prose or
   ## extra blocks are rejected by the caller's strict single-object parser.
