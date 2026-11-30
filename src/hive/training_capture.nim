@@ -2,7 +2,7 @@
 import std/[base64, json, math, options, os, parsejson,
   streams, strutils, tables, uri]
 import crunchy, curly, bitworld/runtime
-import ./decision_trajectory, ./sim, ./text_safety, ./broadcast, ./config, ./field, ./types
+import ./decision_trajectory, ./doctrine, ./sim, ./text_safety, ./broadcast, ./config, ./field, ./types
 export decision_trajectory, options
 
 const
@@ -230,33 +230,9 @@ proc parsedProposal*(capture: CapturedDecision, action: JsonNode) =
   except CatchableError as error: capture.captureError(error.msg)
 
 proc strictRawObject(text: string): JsonNode =
-  ## Reused from Garble's reviewed native-capture strictRawObject; native gameplay decoder is unchanged.
+  ## Capture additionally checks number spelling, escapes and scalar Unicode.
   if not scalarUtf8(text): raise newException(ValueError, "raw JSON is not UTF-8")
-  # Select exactly the native parser's FIRST balanced object; never skip a rejected one.
-  var first = -1
-  var last = -1
-  var depth = 0
-  var inString, escaped: bool
-  for index, character in text:
-    if inString:
-      if escaped: escaped = false
-      elif character == '\\': escaped = true
-      elif character == '"': inString = false
-      continue
-    case character
-    of '"': inString = true
-    of '{':
-      if depth == 0: first = index
-      inc depth
-    of '}':
-      if depth > 0:
-        dec depth
-        if depth == 0 and first >= 0:
-          last = index
-          break
-    else: discard
-  if first < 0 or last < first: raise newException(ValueError, "no raw JSON object")
-  let source = text[first .. last]
+  let source = unwrapOuterMarkdownFence(text)
   var quoted = false
   var index = 0
   while index < source.len:
@@ -360,21 +336,12 @@ proc strictRawObject(text: string): JsonNode =
   if parser.tok != tkEof or result.kind != JObject:
     raise newException(ValueError, "one raw JSON object required")
 
-proc equalSupplied(raw, actual: JsonNode): bool =
-  if raw.kind != actual.kind: return false
-  if raw.kind == JObject:
-    for key, value in raw:
-      if not actual.hasKey(key) or not equalSupplied(value, actual[key]): return false
-    return true
-  if raw.kind == JArray:
-    if raw.len != actual.len: return false
-    for index in 0 ..< raw.len:
-      if not equalSupplied(raw[index], actual[index]): return false
-    return true
-  raw == actual
-
-proc unchangedReply(text: string, actual: JsonNode): bool =
-  try: equalSupplied(strictRawObject(text), actual)
+proc matchesAppliedDoctrine(text: string, actual: JsonNode): bool =
+  try:
+    let raw = strictRawObject(text)
+    # Decode without turn history: a state-forced change to a gameplay field
+    # (such as a consecutive recall) must still fail attribution.
+    parseDoctrineNode(raw, defaultDoctrine(), false).toJson() == actual
   except CatchableError: false
 
 proc applied*(capture: RuntimeCapture, decision: CapturedDecision,
@@ -404,12 +371,12 @@ proc applied*(capture: RuntimeCapture, decision: CapturedDecision,
           evidence.httpStatus.isSome and evidence.httpStatus.get() in 200 .. 299 and
           evidence.rawResponse.kind == JString and evidence.responseBodyB64.isSome and
           evidence.responseHeaders.isSome and
-          unchangedReply(decision.generated[^1], actual)
+          matchesAppliedDoctrine(decision.generated[^1], actual)
         if evidence.accepted:
           selected = some(evidence.attemptId)
           status = asAccepted
         else:
-          evidence.rejectionReason = some("strict JSON grammar/depth or supplied field/type/value differs from applied action")
+          evidence.rejectionReason = some("invalid response evidence or decoded doctrine differs from applied action")
     var originalAttempts = newJArray()
     for evidence in decision.attempts: originalAttempts.add(attemptEvidenceJson(evidence))
     let original = %*{"observation": decision.observation, "attempts": originalAttempts,
