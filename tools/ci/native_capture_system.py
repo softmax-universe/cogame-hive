@@ -137,7 +137,7 @@ def main():
                     time.sleep(0.1)
                 request = json.loads(raw)
                 slot = int(self.headers["X-Coworld-Player-Slot"])
-                assert request["max_tokens"] == 900 and request["temperature"] == 0.4
+                assert request["max_tokens"] == 900 and "temperature" not in request
                 assert request["model"] == (
                     args.player_model
                     if args.player_model and slot == 0

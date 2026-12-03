@@ -64,7 +64,7 @@ def choose(
     if strategy:
         endpoint = os.environ.get("COWORLD_LLM_ENDPOINT", "").rstrip("/")
         model = (
-            os.environ.get("COWORLD_LLM_MODEL", "anthropic/claude-haiku-4.5")
+            os.environ.get("COWORLD_LLM_MODEL", "anthropic/claude-haiku-5.5")
             if endpoint
             else os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001")
         )
