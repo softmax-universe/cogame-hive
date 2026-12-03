@@ -134,7 +134,7 @@ proc newLlmClient*(model = "claude-sonnet-5", maxOutputTokens = 900,
   if sidecarEndpoint.len > 0:
     result.transport = ltSidecar
     result.sidecarEndpoint = sidecarEndpoint.strip(chars = {'/'}, leading = false)
-    result.model = getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-4.5")
+    result.model = getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-5.5")
     result.curl = newCurly()
     return
   let bedrockEndpoint = getEnv("AWS_ENDPOINT_URL_BEDROCK_RUNTIME").strip()
@@ -173,12 +173,14 @@ proc requestFor(
   client: LlmClient,
   system, user: string, slot: int, selectedModel = ""
 ): tuple[url: string, headers: HttpHeaders, body: string] =
-  var body = %*{
-    "max_tokens": client.maxOutputTokens,
-    "temperature": 0.4,
-    "system": system,
-    "messages": [{"role": "user", "content": user}]
-  }
+  var body = %*{"max_tokens": client.maxOutputTokens}
+  ## The hosted sidecar sets `provider.require_parameters`, so a temperature
+  ## the routed model does not accept (Haiku 5.5 accepts none) fails every
+  ## call. Hosted requests leave it to the provider default.
+  if client.transport != ltSidecar:
+    body["temperature"] = %0.4
+  body["system"] = %system
+  body["messages"] = %*[{"role": "user", "content": user}]
   var headers: HttpHeaders
   if client.transport == ltSidecar and slot >= 0:
     headers["X-Coworld-Player-Slot"] = $slot

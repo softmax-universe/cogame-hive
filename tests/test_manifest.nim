@@ -82,7 +82,7 @@ proc main() =
     checkEqual(game["runnable"]["env"]["COWORLD_LLM_ENABLED"].getStr(), "true",
       "the game runnable enables hosted LLM inference")
     checkEqual(game["runnable"]["env"]["COWORLD_LLM_MODEL"].getStr(),
-      "anthropic/claude-haiku-4.5",
+      "anthropic/claude-haiku-5.5",
       "the game runnable declares the default hosted model")
     check(not game["runnable"]["env"].hasKey("COWORLD_LLM_ENDPOINT"),
       "the game runnable never ships a local endpoint")
@@ -101,7 +101,7 @@ proc main() =
     checkEqual(nativeModel["env"]["COWORLD_LLM_ENABLED"].getStr(), "true",
       "native model player enables hosted LLM inference")
     checkEqual(nativeModel["env"]["COWORLD_LLM_MODEL"].getStr(),
-      "anthropic/claude-haiku-4.5",
+      "anthropic/claude-haiku-5.5",
       "native model player declares the default hosted model")
     check(not nativeModel["env"].hasKey("COWORLD_LLM_ENDPOINT"),
       "native model player never ships a local endpoint")

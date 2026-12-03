@@ -388,7 +388,7 @@ def main() -> None:
                 "run": ["/bin/hive"],
                 "env": {
                     "COWORLD_LLM_ENABLED": "true",
-                    "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                    "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
                 },
                 "source_url": source_url,
             },
@@ -438,7 +438,7 @@ def main() -> None:
                 "run": ["/bin/hive-player"],
                 "env": {
                     "COWORLD_LLM_ENABLED": "true",
-                    "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                    "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
                     "PLAYER_PROMPT": (
                         "Build one road at a time and keep it alive. Open wide "
                         "on turns 0-2 with high scouts and low trail_gain, then "
